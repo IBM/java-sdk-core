@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import com.google.gson.JsonObject;
@@ -475,6 +476,47 @@ public class RequestBuilderTest {
         "https://myserver.com/testservice/api",
         "v1/seg1/{param_1}/seg2/{param_2}/seg3",
         pathParameters);
+  }
+
+  @DataProvider(name = "dotSegments")
+  public Object[][] dotSegments() {
+    return new Object[][] { { "." }, { ".." } };
+  }
+
+  @Test(dataProvider = "dotSegments", expectedExceptions = IllegalArgumentException.class,
+      expectedExceptionsMessageRegExp = ".*'param_2' must not be '\\.' or '\\.\\.'.*")
+  public void testResolveRequestUrlDotSegmentPathParam(String value) {
+    Map<String, String> pathParameters = new HashMap<String, String>() {{
+      put("param_1", "param1");
+      put("param_2", value);
+    }};
+
+    RequestBuilder.resolveRequestUrl(
+        "https://myserver.com/testservice/api",
+        "v1/seg1/{param_1}/seg2/{param_2}/seg3",
+        pathParameters);
+  }
+
+  @Test(dataProvider = "dotSegments", expectedExceptions = IllegalArgumentException.class,
+      expectedExceptionsMessageRegExp = ".*'\\[1\\]' must not be '\\.' or '\\.\\.'.*")
+  public void testConstructHttpUrlDotSegmentPathParam(String value) {
+    String[] pathSegments = { "v1/seg1", "seg2", "seg3" };
+    String[] pathParameters = { "param1", value };
+    RequestBuilder.constructHttpUrl("https://myserver.com/testservice/api", pathSegments, pathParameters);
+  }
+
+  @Test
+  public void testResolveRequestUrlOtherDotValues() {
+    Map<String, String> pathParameters = new HashMap<String, String>() {{
+      put("param_1", "...");
+      put("param_2", "a/..");
+    }};
+
+    HttpUrl url = RequestBuilder.resolveRequestUrl(
+        "https://myserver.com/testservice/api",
+        "v1/seg1/{param_1}/seg2/{param_2}/seg3",
+        pathParameters);
+    assertEquals("https://myserver.com/testservice/api/v1/seg1/.../seg2/a%2F../seg3", url.toString());
   }
 
   @Test(expectedExceptions = IllegalArgumentException.class)
