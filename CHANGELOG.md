@@ -1,3 +1,10 @@
+## [9.29.4](https://github.com/IBM/java-sdk-core/compare/9.29.3...9.29.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* reject '.' and '..' path parameter values ([#269](https://github.com/IBM/java-sdk-core/issues/269)) ([87c5751](https://github.com/IBM/java-sdk-core/commit/87c5751f38955871afcb6ddce5f5fb7d49a3d0db))
+
 ## [9.29.3](https://github.com/IBM/java-sdk-core/compare/9.29.2...9.29.3) (2026-11-06)
 
 
