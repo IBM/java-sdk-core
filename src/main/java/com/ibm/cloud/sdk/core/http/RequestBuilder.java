@@ -35,6 +35,8 @@ import okhttp3.RequestBody;
  */
 public class RequestBuilder {
 
+  private static final String DOT_SEGMENT_ERROR = "Path parameter '%s' must not be '.' or '..'";
+
   private enum HTTPMethod {
     DELETE, GET, POST, PUT, PATCH, HEAD
   }
@@ -107,6 +109,16 @@ public class RequestBuilder {
   }
 
   /**
+   * "." and ".." are not altered by encoding, but OkHttp removes them as dot-segments
+   * which would silently send the request to a different resource.
+   * @param value the path parameter value
+   * @return true if the value is "." or ".."
+   */
+  private static boolean isDotSegment(String value) {
+    return ".".equals(value) || "..".equals(value);
+  }
+
+  /**
    * Creates a properly encoded HttpUrl object with no path parameters.
    *
    * @param serviceUrl the base service URL associated with the service instance
@@ -140,6 +152,9 @@ public class RequestBuilder {
         httpUrlBuilder.addPathSegments(pathSegments[i]);
       }
       if (i < pathParameters.length && !pathParameters[i].isEmpty()) {
+        if (isDotSegment(pathParameters[i])) {
+          throw new IllegalArgumentException(String.format(DOT_SEGMENT_ERROR, "[" + i + "]"));
+        }
         httpUrlBuilder.addPathSegment(pathParameters[i]);
       }
     }
@@ -174,6 +189,9 @@ public class RequestBuilder {
             throw new IllegalArgumentException(
                 String.format("Path parameter '%s' is empty", paramEntry.getKey()));
           } else {
+            if (isDotSegment(paramEntry.getValue())) {
+              throw new IllegalArgumentException(String.format(DOT_SEGMENT_ERROR, paramEntry.getKey()));
+            }
             keys.add(StringUtils.join("{", paramEntry.getKey(), "}"));
             values.add(paramEntry.getValue());
           }
