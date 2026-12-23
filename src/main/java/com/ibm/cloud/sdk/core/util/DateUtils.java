@@ -131,7 +131,7 @@ public class DateUtils {
 
   // This implements a date-time value with no timezone component.  Assume UTC.
   private static final DateTimeFormatter utcDateTimeWithoutTZ =
-      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss[.SSS]").withZone(ZoneOffset.UTC);
+      rfc3339BaseParser.withZone(ZoneOffset.UTC);
 
   // This implements the "Dialog" flavor of date-time with no timezone component. Assume UTC.
   private static final DateTimeFormatter dialogDateTimeParser =
